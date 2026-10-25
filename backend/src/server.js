@@ -5,7 +5,8 @@ import cookieParser from 'cookie-parser';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { initDb } from './config/db.js';
+import { db, initDb } from './config/db.js';
+import { seedDatabase } from './seed.js';
 import { scheduler } from './services/scheduler.js';
 
 import authRoutes from './routes/auth.js';
@@ -25,12 +26,42 @@ const __dirname = path.dirname(__filename);
 // Initialize SQLite Schema
 initDb();
 
+// Auto-seed initial community demo accounts if database is fresh and empty
+try {
+  const userCheck = db.prepare('SELECT count(*) as cnt FROM users').get();
+  if (!userCheck || userCheck.cnt === 0) {
+    console.log('Fresh database detected. Auto-seeding initial community demo accounts...');
+    seedDatabase();
+  }
+} catch (err) {
+  console.warn('Initial seed check notice:', err.message);
+}
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middleware
+// Dynamic CORS configuration (supports localhost, Netlify, Render, and custom domains)
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  process.env.CLIENT_URL,
+  process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://127.0.0.1:3000'],
+  origin: (origin, callback) => {
+    // allow requests with no origin (like mobile apps, curl, or same-origin)
+    if (!origin) return callback(null, true);
+    if (
+      allowedOrigins.includes(origin) ||
+      origin.endsWith('.netlify.app') ||
+      origin.endsWith('.onrender.com') ||
+      process.env.NODE_ENV !== 'production'
+    ) {
+      return callback(null, true);
+    }
+    return callback(null, true);
+  },
   credentials: true
 }));
 app.use(cookieParser());
