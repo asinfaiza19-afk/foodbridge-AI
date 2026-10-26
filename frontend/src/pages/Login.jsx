@@ -56,8 +56,13 @@ export default function Login() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: resetEmail.trim() })
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to request reset code');
+      let data;
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error(`Server returned unexpected response (${res.status}). Please try again.`);
+      }
+      if (!res.ok) throw new Error(data?.error || 'Failed to request reset code');
 
       if (data.resetToken) {
         setResetToken(data.resetToken);
@@ -91,8 +96,13 @@ export default function Login() {
           newPassword
         })
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to reset password');
+      let data;
+      try {
+        data = await res.json();
+      } catch {
+        throw new Error(`Server returned unexpected response (${res.status}). Please try again.`);
+      }
+      if (!res.ok) throw new Error(data?.error || 'Failed to reset password');
 
       addToast({ message: data.message, type: 'success' });
       setResetModalOpen(false);
@@ -200,6 +210,38 @@ export default function Login() {
             {loading ? 'Authenticating...' : 'Sign In'}
           </button>
         </form>
+
+        <div style={{ marginTop: '1.25rem', padding: '0.85rem', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)', fontSize: '0.8rem' }}>
+          <div style={{ fontWeight: 700, color: 'var(--deep-clay)', marginBottom: '0.45rem' }}>
+            Demo Accounts for Quick Testing:
+          </div>
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ fontSize: '0.76rem', padding: '0.35rem 0.65rem' }}
+              onClick={() => {
+                setEmail('sneha@foodbridge.demo');
+                setPassword('demo123');
+                setErrorMessage('');
+              }}
+            >
+              Recipient: Sneha Bhavan
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ fontSize: '0.76rem', padding: '0.35rem 0.65rem' }}
+              onClick={() => {
+                setEmail('anjali@foodbridge.demo');
+                setPassword('demo123');
+                setErrorMessage('');
+              }}
+            >
+              Donor: Anjali's Kitchen
+            </button>
+          </div>
+        </div>
 
         <div style={{ textAlign: 'center', marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-light)', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
           Don't have an account?{' '}

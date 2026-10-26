@@ -26,11 +26,11 @@ const __dirname = path.dirname(__filename);
 // Initialize SQLite Schema
 initDb();
 
-// Auto-seed initial community demo accounts if database is fresh and empty
+// Auto-seed initial community demo accounts if demo records are missing
 try {
-  const userCheck = db.prepare('SELECT count(*) as cnt FROM users').get();
-  if (!userCheck || userCheck.cnt === 0) {
-    console.log('Fresh database detected. Auto-seeding initial community demo accounts...');
+  const demoCheck = db.prepare('SELECT count(*) as cnt FROM users WHERE is_demo = 1').get();
+  if (!demoCheck || demoCheck.cnt === 0) {
+    console.log('No demo community accounts found. Seeding initial demo data...');
     seedDatabase();
   }
 } catch (err) {
@@ -78,6 +78,17 @@ app.get('/api/health', (req, res) => {
     app: 'FoodBridge AI',
     timestamp: new Date().toISOString()
   });
+});
+
+// Seed demo data endpoint for hosted deployments
+app.post('/api/seed', (req, res) => {
+  try {
+    seedDatabase();
+    res.json({ message: 'Database successfully seeded with demo data!' });
+  } catch (err) {
+    console.error('Seed error:', err);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // API Routes

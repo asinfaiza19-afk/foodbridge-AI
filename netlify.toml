@@ -3,13 +3,19 @@
   command = "npm run build"
   publish = "dist"
 
-# Proxy API calls in production if backend is hosted remotely
-# Replace with your backend URL in production Netlify environment settings
+# Proxy API calls to the live Render backend
 [[redirects]]
   from = "/api/*"
-  to = "http://localhost:5000/api/:splat"
+  to = "https://foodbridge-1-uboo.onrender.com/api/:splat"
   status = 200
-  force = false
+  force = true
+
+# Proxy uploaded image files to Render
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://foodbridge-1-uboo.onrender.com/uploads/:splat"
+  status = 200
+  force = true
 
 # Single Page Application (SPA) routing: serve index.html for all non-file routes
 [[redirects]]

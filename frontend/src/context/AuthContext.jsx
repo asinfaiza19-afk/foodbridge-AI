@@ -33,7 +33,14 @@ export function AuthProvider({ children }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
     });
-    const data = await res.json();
+
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      throw new Error(`Unable to reach backend API (${res.status} ${res.statusText}). If the backend on Render was spinning up from idle, please wait 20-30 seconds and try again.`);
+    }
+
     if (!res.ok) {
       throw new Error(data.error || 'Login failed');
     }
@@ -47,7 +54,14 @@ export function AuthProvider({ children }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(formData)
     });
-    const data = await res.json();
+
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      throw new Error(`Unable to reach backend API (${res.status} ${res.statusText}). If the backend is waking up, please try again in a few seconds.`);
+    }
+
     if (!res.ok) {
       throw new Error(data.error || 'Registration failed');
     }
@@ -70,7 +84,14 @@ export function AuthProvider({ children }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(profileData)
     });
-    const data = await res.json();
+
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      throw new Error(`Profile update failed (${res.status}). Please try again.`);
+    }
+
     if (!res.ok) {
       throw new Error(data.error || 'Profile update failed');
     }
